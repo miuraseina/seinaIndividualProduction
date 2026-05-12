@@ -6,72 +6,90 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Scanner;
 
 public class Main {
 
 	public static void main(String[] args) {
-		System.out.println("神の名を入力してください：");
-		Scanner sc = new Scanner(System.in);
-		String input = sc.nextLine();
 
-		if (input.length() <= 2) {
-			System.out.println("メニュー名は3文字以上で入力してください");
+		System.out.println("火花に関するキーワードをいれてね＾＾：");
+		Scanner sc = new Scanner(System.in);
+		String keyword = sc.nextLine();
+
+		sc.close();
+
+
+		if (keyword.length() <= 2) {
+			System.out.println("かんじよめないのかな(＾＾)");
 			return;
 		}
 
 
 
-		Path path = Paths.get("resources/社員.csv");
+		Path hibana = Paths.get("resources/hibana.csv");
+		Path message = Paths.get("resources/message.csv");
 
 
 
-		if (!Files.exists(path)) {
+		if (!Files.exists(hibana)||!Files.exists(message)) {
 			throw new RuntimeException("CSVが見つかりません");
 		}
 
+		String foundId = null;
 
-		try (BufferedReader br = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+
+		try (BufferedReader br = Files.newBufferedReader(hibana, StandardCharsets.UTF_8)) {
 
 			String line;
 
-
-			List<String> menuList = new ArrayList<>();
-
 			while ((line = br.readLine()) != null) {
 
-				String[] menuWords = line.trim().split(" ");
-				String[] inputWords = input.split(" ");
-				boolean matched = false;
+				if (line.isEmpty()) continue;
 
-				for (String menu : menuWords) {
-					for(String word : inputWords){
-						if (menu.equals(word)) {
-							matched = true;
-							break;
-						}
-					}}
+				String[] cols = line.split(",");
+				if (cols.length < 2) continue;
 
-				if (matched) {
-					menuList.add(line + ": Yes");
-				} else {
-					menuList.add(line + " ");
+				String id = cols[0];
+				String messages = cols[1];
+
+				if (messages.equals(keyword)) {
+					foundId = id;
+					break;
 				}
-			}
 
-			for (String result : menuList) {
-				System.out.println(result);
 			}
+			br.close();
 
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
 
-		
+		if (foundId == null) {
+			System.out.println("ルールは～破るためにある～");
+			return;
+		}
+		try (BufferedReader brs = Files.newBufferedReader(message, StandardCharsets.UTF_8)) {
 
+			String lines;
+
+			while ((lines = brs.readLine()) != null) {
+				String[] data = lines.split(",");
+				if (data[0].equals(foundId)) {
+					System.out.println("火花ちゃんからのメッセージ：　" + data[1]);
+					break;
+				}
+			}
+
+			brs.close();
+
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
 
 	}
 
+
 }
+
+
+
